@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { supabase, isMockClient } from "./supabase";
+import { supabase } from "./supabase";
 import { Profile, Board, Score } from "./types";
 import { ToastProvider, useToast } from "./components/Toast";
 import AuthScreen from "./components/AuthScreen";
@@ -10,16 +10,14 @@ import Leaderboard from "./components/Leaderboard";
 import Badges from "./components/Badges";
 import Connections from "./components/Connections";
 import MemePopup from "./components/MemePopup";
+import { SangamamEmblem, ChennaiSkyline } from "./components/SangamamBrand";
 import {
   Grid,
   Trophy,
   Award,
   User,
   LogOut,
-  Sparkles,
   HeartHandshake,
-  CheckCircle,
-  Code2,
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 
@@ -30,14 +28,13 @@ function AppContent() {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [board, setBoard] = useState<Board | null>(null);
   const [score, setScore] = useState<Score | null>(null);
-  
+
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<Tab>("board");
   const [profileSetupRequired, setProfileSetupRequired] = useState(false);
   const { showToast } = useToast();
 
   useEffect(() => {
-    // 1. Get current session
     supabase.auth.getSession().then(({ data: { session: currentSession } }) => {
       setSession(currentSession);
       if (currentSession) {
@@ -47,15 +44,13 @@ function AppContent() {
       }
     });
 
-    // 2. Setup auth state change listener
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((event, currentSession) => {
+    } = supabase.auth.onAuthStateChange((_event, currentSession) => {
       setSession((prevSession) => {
         const isSameUser = currentSession?.user?.id === prevSession?.user?.id;
-        
+
         if (isSameUser && currentSession) {
-          // If it's the same user, do not show the loading screen or re-fetch profile
           return currentSession;
         }
 
@@ -78,7 +73,7 @@ function AppContent() {
     };
   }, []);
 
-  const fetchUserProfile = async (userId: string, email: string) => {
+  const fetchUserProfile = async (userId: string, _email: string) => {
     try {
       const { data, error } = await supabase
         .from("profiles")
@@ -95,13 +90,11 @@ function AppContent() {
       if (data && data.first_name) {
         setProfile(data as Profile);
         setProfileSetupRequired(false);
-        // Sync active board and scores
         await fetchBoardAndScore(userId);
       } else {
-        // Redirection on first login: Force profile creation
-        setProfile(data as Profile || null);
+        setProfile((data as Profile) || null);
         setProfileSetupRequired(true);
-        showToast("Welcome! Please complete your profile to play.", "info");
+        showToast("Welcome to Chennai Sangamam! Complete your profile to play.", "info");
       }
     } catch (err: any) {
       console.error(err);
@@ -112,7 +105,6 @@ function AppContent() {
 
   const fetchBoardAndScore = async (userId: string) => {
     try {
-      // Fetch board
       const { data: boardData } = await supabase
         .from("boards")
         .select("*")
@@ -120,7 +112,6 @@ function AppContent() {
         .single();
       if (boardData) setBoard(boardData as Board);
 
-      // Fetch score
       const { data: scoreData } = await supabase
         .from("scores")
         .select("*")
@@ -135,13 +126,11 @@ function AppContent() {
   const handleProfileSaveSuccess = (updatedProfile: Profile) => {
     setProfile(updatedProfile);
     setProfileSetupRequired(false);
-    // Initialize standard state for board/score after profile creation
     fetchBoardAndScore(updatedProfile.id);
   };
 
   const handleScoreUpdate = (updatedScore: Score) => {
     setScore(updatedScore);
-    // Trigger board refresh to sync checked list
     supabase
       .from("boards")
       .select("*")
@@ -160,77 +149,67 @@ function AppContent() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-sunburst">
-        <div className="w-12 h-12 border-4 border-brand-neon border-t-transparent rounded-full animate-spin" />
-        <p className="text-brand-neon font-display font-bold mt-4 tracking-wide text-sm animate-pulse">
-          Loading CodeSapiens Meetup...
+      <div className="min-h-screen flex flex-col items-center justify-center bg-sangam">
+        <div className="relative">
+          <div className="w-14 h-14 border-4 border-[#E11D48] border-t-transparent rounded-full animate-spin" />
+          <div className="absolute inset-0 flex items-center justify-center">
+            <SangamamEmblem className="w-7 h-7" />
+          </div>
+        </div>
+        <p className="text-[#1F0D42] font-display font-bold mt-4 tracking-wide text-sm animate-pulse">
+          Loading Chennai Sangamam...
         </p>
       </div>
     );
   }
 
-  // If not logged in, show Auth Screen
   if (!session) {
     return <AuthScreen onAuthSuccess={() => {}} />;
   }
 
-  // If profile setup is required, block app and force setup
   if (profileSetupRequired) {
     return (
-      <div className="min-h-screen bg-sunburst py-12">
-        <ProfileEdit
-          userId={session.user.id}
-          userEmail={session.user.email}
-          initialProfile={profile}
-          isFirstTimeSetup={true}
-          onSaveSuccess={handleProfileSaveSuccess}
-        />
+      <div className="min-h-screen bg-sangam flex flex-col justify-between pt-8">
+        <div className="flex-1">
+          <ProfileEdit
+            userId={session.user.id}
+            userEmail={session.user.email}
+            initialProfile={profile}
+            isFirstTimeSetup={true}
+            onSaveSuccess={handleProfileSaveSuccess}
+          />
+        </div>
+        <ChennaiSkyline className="h-20 sm:h-28" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-sunburst flex flex-col pb-20 md:pb-6">
-      {/* Premium Desktop Header */}
-      <header className="sticky top-0 z-40 bg-brand-dark/90 backdrop-blur-md border-b border-white/10 shadow-lg">
+    <div className="min-h-screen bg-sangam flex flex-col pb-20 md:pb-0">
+      {/* Frosted Light Header */}
+      <header className="sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-purple-200/70 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 flex items-center justify-between">
-          
-          {/* Logo Brand Block */}
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-brand-neon/10 text-brand-neon flex items-center justify-center font-bold border border-brand-neon/20">
-              <svg
-                className="w-6 h-6"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                viewBox="0 0 24 24"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M17.25 6.75L22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3l-4.5 16.5"
-                />
-              </svg>
-            </div>
+          {/* Brand Block */}
+          <div className="flex items-center gap-2.5">
+            <SangamamEmblem className="w-10 h-10 shrink-0" />
             <div>
-              <h1 className="text-lg font-display font-black text-white flex items-center gap-1.5 leading-none">
-                CodeSapiens
+              <h1 className="text-base sm:text-lg font-display font-black text-[#1F0D42] flex items-center gap-1.5 leading-none">
+                Chennai <span className="text-sangam-gradient">Sangamam</span>
               </h1>
-              <p className="text-[10px] text-brand-neon font-bold uppercase tracking-wider mt-0.5">
-                explore.evolve.engineer
+              <p className="text-[9px] sm:text-[10px] text-[#5B4B7A] font-mono font-bold uppercase tracking-wider mt-0.5">
+                DevCarnival • Dec 5, 2026
               </p>
             </div>
           </div>
 
           {/* Desktop Navigation Tabs */}
-          <nav className="hidden md:flex bg-black/40 border border-white/10 p-1 rounded-xl">
+          <nav className="hidden md:flex bg-purple-50/90 border border-purple-200/70 p-1 rounded-2xl">
             <button
               onClick={() => setActiveTab("board")}
-              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                 activeTab === "board"
-                  ? "bg-brand-neon text-black shadow-lg shadow-brand-neon/10"
-                  : "text-slate-400 hover:text-white"
+                  ? "bg-sangam-gradient text-white shadow-md shadow-rose-500/20"
+                  : "text-[#5B4B7A] hover:text-[#1F0D42]"
               }`}
             >
               <Grid className="w-4 h-4" />
@@ -238,10 +217,10 @@ function AppContent() {
             </button>
             <button
               onClick={() => setActiveTab("leaderboard")}
-              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                 activeTab === "leaderboard"
-                  ? "bg-brand-neon text-black shadow-lg shadow-brand-neon/10"
-                  : "text-slate-400 hover:text-white"
+                  ? "bg-sangam-gradient text-white shadow-md shadow-rose-500/20"
+                  : "text-[#5B4B7A] hover:text-[#1F0D42]"
               }`}
             >
               <Trophy className="w-4 h-4" />
@@ -249,10 +228,10 @@ function AppContent() {
             </button>
             <button
               onClick={() => setActiveTab("connections")}
-              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                 activeTab === "connections"
-                  ? "bg-brand-neon text-black shadow-lg shadow-brand-neon/10"
-                  : "text-slate-400 hover:text-white"
+                  ? "bg-sangam-gradient text-white shadow-md shadow-rose-500/20"
+                  : "text-[#5B4B7A] hover:text-[#1F0D42]"
               }`}
             >
               <HeartHandshake className="w-4 h-4" />
@@ -260,10 +239,10 @@ function AppContent() {
             </button>
             <button
               onClick={() => setActiveTab("badges")}
-              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                 activeTab === "badges"
-                  ? "bg-brand-neon text-black shadow-lg shadow-brand-neon/10"
-                  : "text-slate-400 hover:text-white"
+                  ? "bg-sangam-gradient text-white shadow-md shadow-rose-500/20"
+                  : "text-[#5B4B7A] hover:text-[#1F0D42]"
               }`}
             >
               <Award className="w-4 h-4" />
@@ -271,10 +250,10 @@ function AppContent() {
             </button>
             <button
               onClick={() => setActiveTab("profile")}
-              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                 activeTab === "profile"
-                  ? "bg-brand-neon text-black shadow-lg shadow-brand-neon/10"
-                  : "text-slate-400 hover:text-white"
+                  ? "bg-sangam-gradient text-white shadow-md shadow-rose-500/20"
+                  : "text-[#5B4B7A] hover:text-[#1F0D42]"
               }`}
             >
               <User className="w-4 h-4" />
@@ -285,16 +264,16 @@ function AppContent() {
           {/* User Account Controls */}
           <div className="flex items-center gap-3">
             {profile && (
-              <div className="hidden md:flex items-center gap-2.5 pr-2.5 border-r border-white/10">
-                <div className="w-8.5 h-8.5 rounded-lg bg-brand-neon/10 text-brand-neon flex items-center justify-center text-xs font-bold border border-brand-neon/20 uppercase">
+              <div className="hidden md:flex items-center gap-2.5 pr-2.5 border-r border-purple-200/70">
+                <div className="w-8.5 h-8.5 rounded-xl bg-sangam-gradient text-white flex items-center justify-center text-xs font-bold shadow-sm uppercase">
                   {profile.avatar_initials}
                 </div>
                 <div className="text-left">
-                  <p className="text-xs font-bold text-white leading-none">
+                  <p className="text-xs font-bold text-[#1F0D42] leading-none">
                     {profile.first_name} {profile.last_name}
                   </p>
-                  <span className="inline-block mt-0.5 text-[9px] bg-brand-neon/10 text-brand-neon font-bold px-1.5 py-0.5 rounded border border-brand-neon/20">
-                    {profile.cohort_year} Pass Out
+                  <span className="inline-block mt-0.5 text-[9px] bg-purple-100 text-[#4C1D95] font-bold px-1.5 py-0.5 rounded border border-purple-200">
+                    Batch {profile.cohort_year}
                   </span>
                 </div>
               </div>
@@ -302,7 +281,7 @@ function AppContent() {
 
             <button
               onClick={handleLogout}
-              className="p-2.5 rounded-xl text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer"
+              className="p-2.5 rounded-xl text-[#5B4B7A] hover:text-[#E11D48] hover:bg-rose-50 transition-colors cursor-pointer"
               title="Logout"
             >
               <LogOut className="w-5 h-5" />
@@ -312,7 +291,7 @@ function AppContent() {
       </header>
 
       {/* Main Responsive Body Viewport */}
-      <main className="flex-1 py-6 pb-24 md:pb-6 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8">
+      <main className="flex-1 py-6 pb-24 md:pb-8 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8">
         <AnimatePresence mode="wait">
           <motion.div
             key={activeTab}
@@ -357,12 +336,17 @@ function AppContent() {
         </AnimatePresence>
       </main>
 
+      {/* Desktop Skyline Footer */}
+      <div className="hidden md:block">
+        <ChennaiSkyline className="h-24" />
+      </div>
+
       {/* Mobile Responsive Bottom Navigation Tab-Bar */}
-      <nav className="fixed bottom-0 inset-x-0 bg-brand-dark/95 backdrop-blur-md border-t border-white/10 shadow-lg md:hidden flex justify-around items-center h-16 z-40 px-3">
+      <nav className="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-purple-200/70 shadow-lg md:hidden flex justify-around items-center h-16 z-40 px-3">
         <button
           onClick={() => setActiveTab("board")}
-          className={`flex flex-col items-center justify-center gap-1 w-16 h-full transition-colors ${
-            activeTab === "board" ? "text-brand-neon animate-pulse" : "text-slate-400 hover:text-white"
+          className={`flex flex-col items-center justify-center gap-1 w-16 h-full transition-colors cursor-pointer ${
+            activeTab === "board" ? "text-[#E11D48]" : "text-[#5B4B7A] hover:text-[#1F0D42]"
           }`}
         >
           <Grid className="w-5.5 h-5.5" />
@@ -371,8 +355,8 @@ function AppContent() {
 
         <button
           onClick={() => setActiveTab("leaderboard")}
-          className={`flex flex-col items-center justify-center gap-1 w-16 h-full transition-colors ${
-            activeTab === "leaderboard" ? "text-brand-neon" : "text-slate-400 hover:text-white"
+          className={`flex flex-col items-center justify-center gap-1 w-16 h-full transition-colors cursor-pointer ${
+            activeTab === "leaderboard" ? "text-[#E11D48]" : "text-[#5B4B7A] hover:text-[#1F0D42]"
           }`}
         >
           <Trophy className="w-5.5 h-5.5" />
@@ -381,8 +365,8 @@ function AppContent() {
 
         <button
           onClick={() => setActiveTab("connections")}
-          className={`flex flex-col items-center justify-center gap-1 w-16 h-full transition-colors ${
-            activeTab === "connections" ? "text-brand-neon" : "text-slate-400 hover:text-white"
+          className={`flex flex-col items-center justify-center gap-1 w-16 h-full transition-colors cursor-pointer ${
+            activeTab === "connections" ? "text-[#E11D48]" : "text-[#5B4B7A] hover:text-[#1F0D42]"
           }`}
         >
           <HeartHandshake className="w-5.5 h-5.5" />
@@ -391,8 +375,8 @@ function AppContent() {
 
         <button
           onClick={() => setActiveTab("badges")}
-          className={`flex flex-col items-center justify-center gap-1 w-16 h-full transition-colors ${
-            activeTab === "badges" ? "text-brand-neon" : "text-slate-400 hover:text-white"
+          className={`flex flex-col items-center justify-center gap-1 w-16 h-full transition-colors cursor-pointer ${
+            activeTab === "badges" ? "text-[#E11D48]" : "text-[#5B4B7A] hover:text-[#1F0D42]"
           }`}
         >
           <Award className="w-5.5 h-5.5" />
@@ -401,8 +385,8 @@ function AppContent() {
 
         <button
           onClick={() => setActiveTab("profile")}
-          className={`flex flex-col items-center justify-center gap-1 w-16 h-full transition-colors ${
-            activeTab === "profile" ? "text-brand-neon" : "text-slate-400 hover:text-white"
+          className={`flex flex-col items-center justify-center gap-1 w-16 h-full transition-colors cursor-pointer ${
+            activeTab === "profile" ? "text-[#E11D48]" : "text-[#5B4B7A] hover:text-[#1F0D42]"
           }`}
         >
           <User className="w-5.5 h-5.5" />

@@ -547,8 +547,8 @@ function getMemeDetails(text: string): {
   return {
     title: "Awesome Scan Caught!",
     emoji: "🔥",
-    subcaption: "Connection synchronized with CodeSapiens core backend servers!",
-    color: "border-brand-neon shadow-brand-neon/20",
+    subcaption: "Connection synchronized with Chennai Sangamam leaderboard!",
+    color: "border-[#FF6B1A] shadow-orange-500/20",
     imageUrl: getGiphyUrl(GIPHY_MEMES.rajini_laugh),
     isStudent: false
   };
@@ -617,33 +617,30 @@ export default function MemePopup() {
 
   return (
     <AnimatePresence>
-      <div id="meme-popup-container" className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/85 backdrop-blur-md">
+      <div id="meme-popup-container" className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#1F0D42]/70 backdrop-blur-md">
         <motion.div
           initial={{ opacity: 0, scale: 0.9, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.9, y: 20 }}
           transition={{ type: "spring", duration: 0.5 }}
-          className={`glow-card w-full max-w-md rounded-3xl border-2 ${meme.color} bg-slate-950 p-6 relative overflow-hidden shadow-2xl flex flex-col`}
+          className={`sangam-card w-full max-w-md rounded-3xl border-2 ${meme.color} p-6 relative overflow-hidden shadow-2xl flex flex-col`}
         >
-          {/* Animated decorative sparks */}
-          <div className="absolute top-0 right-0 w-32 h-32 bg-brand-neon/10 rounded-full blur-2xl pointer-events-none" />
-          <div className="absolute bottom-0 left-0 w-32 h-32 bg-brand-green/10 rounded-full blur-2xl pointer-events-none" />
+          <div className="absolute top-0 right-0 w-32 h-32 bg-orange-300/20 rounded-full blur-2xl pointer-events-none" />
+          <div className="absolute bottom-0 left-0 w-32 h-32 bg-purple-300/20 rounded-full blur-2xl pointer-events-none" />
 
-          {/* Close button */}
           <button
             id="close-meme-popup"
             onClick={() => setActiveEvent(null)}
-            className="absolute top-4 right-4 p-1.5 rounded-full bg-white/5 hover:bg-white/15 text-slate-400 hover:text-white transition-all cursor-pointer z-10"
+            className="absolute top-4 right-4 p-1.5 rounded-full bg-purple-50 hover:bg-purple-100 text-[#5B4B7A] hover:text-[#1F0D42] transition-all cursor-pointer z-10"
           >
             <X className="w-5 h-5" />
           </button>
 
-          {/* Notification Header badge */}
           <div className="flex flex-wrap items-center gap-2 mb-4 self-start">
             <span className={`inline-flex items-center gap-1.5 text-xs font-mono font-black uppercase tracking-wider px-3 py-1.5 rounded-full ${
               type === "scanned_others" 
-                ? "bg-brand-neon/20 text-brand-neon border border-brand-neon/30"
-                : "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
+                ? "bg-orange-50 text-[#C2410C] border border-orange-200"
+                : "bg-rose-50 text-[#BE123C] border border-rose-200"
             }`}>
               {type === "scanned_others" ? (
                 <>
@@ -658,35 +655,32 @@ export default function MemePopup() {
 
             <span className={`inline-flex items-center gap-1.5 text-[10px] font-mono font-black uppercase tracking-wider px-2.5 py-1.5 rounded-full ${
               isStudent
-                ? "bg-amber-500/20 text-amber-300 border border-amber-500/30"
-                : "bg-blue-500/20 text-blue-300 border border-blue-500/30"
+                ? "bg-amber-50 text-amber-700 border border-amber-200"
+                : "bg-purple-50 text-[#5B21B6] border border-purple-200"
             }`}>
               {isStudent ? "🎓 Student" : "💻 Developer"}
             </span>
           </div>
 
-          {/* Trigger Alert Info */}
           <div className="mb-5">
-            <h4 className="text-lg font-display font-black text-white leading-tight">
+            <h4 className="text-lg font-display font-black text-[#1F0D42] leading-tight">
               {type === "scanned_others" ? (
                 <>
-                  You connected with <span className="text-brand-neon font-extrabold">{otherName}</span>!
+                  You connected with <span className="text-sangam-gradient font-extrabold">{otherName}</span>!
                 </>
               ) : (
                 <>
-                  <span className="text-emerald-300 font-extrabold">{otherName}</span> scanned your QR code!
+                  <span className="text-[#E11D48] font-extrabold">{otherName}</span> scanned your QR code!
                 </>
               )}
             </h4>
-            <p className="text-xs text-slate-400 mt-1">
-              Connection synced to CodeSapiens Leaderboard. Enjoy your custom Tamil developer meme:
+            <p className="text-xs text-[#5B4B7A] mt-1">
+              Connection synced to Chennai Sangamam Leaderboard. Enjoy your Tamil tech meme:
             </p>
           </div>
 
-          {/* MEME DISPLAY BOX */}
-          <div className="bg-black/40 border border-white/5 rounded-2xl overflow-hidden shadow-inner flex flex-col">
-            {/* Meme Image Overlay with gradient */}
-            <div className="relative aspect-video w-full bg-slate-900 overflow-hidden flex items-center justify-center p-1">
+          <div className="bg-purple-50/70 border border-purple-200/70 rounded-2xl overflow-hidden shadow-inner flex flex-col">
+            <div className="relative aspect-video w-full bg-[#14072B] overflow-hidden flex items-center justify-center p-1">
               {imgSrc ? (
                 <img
                   src={imgSrc}
@@ -694,10 +688,8 @@ export default function MemePopup() {
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-contain opacity-95 rounded-xl"
                   onError={() => {
-                    // Failover logic between Giphy URL schemas
                     if (imgSrc.includes("media.giphy.com")) {
                       const parts = imgSrc.split("/");
-                      // URL looks like: https://media.giphy.com/media/ID/giphy.gif
                       const id = parts[parts.length - 2];
                       if (id) {
                         setImgSrc(`https://i.giphy.com/${id}.gif`);
@@ -713,44 +705,41 @@ export default function MemePopup() {
                   }}
                 />
               ) : (
-                <div className="w-full h-full bg-slate-900 flex items-center justify-center text-xs text-slate-500">
+                <div className="w-full h-full bg-[#14072B] flex items-center justify-center text-xs text-purple-300">
                   Loading awesome GIF...
                 </div>
               )}
             </div>
 
-            {/* Meme text content */}
-            <div className="p-4 sm:p-5 space-y-3 bg-black/60 border-t border-white/5">
-              {/* Meme Title Badge - moved out of the image overlay to prevent blocking subtitle text */}
-              <div className="flex items-center gap-2 pb-2 border-b border-white/5">
+            <div className="p-4 sm:p-5 space-y-3 bg-white border-t border-purple-100">
+              <div className="flex items-center gap-2 pb-2 border-b border-purple-100">
                 <span className="text-sm">{meme.emoji}</span>
-                <span className="text-xs font-mono font-black text-brand-neon uppercase tracking-widest">
+                <span className="text-xs font-mono font-black text-[#E11D48] uppercase tracking-widest">
                   {meme.title}
                 </span>
               </div>
 
-              <p className="text-sm font-medium text-slate-100 leading-relaxed font-sans pt-1">
+              <p className="text-sm font-semibold text-[#1F0D42] leading-relaxed font-sans pt-1">
                 &ldquo;{meme.caption}&rdquo;
               </p>
               {meme.subcaption && (
-                <p className="text-xs text-slate-300 font-mono leading-relaxed pl-3.5 border-l-2 border-brand-neon italic bg-slate-950/50 p-2.5 rounded-lg">
+                <p className="text-xs text-[#3B2A5E] font-mono leading-relaxed pl-3.5 border-l-2 border-[#FF6B1A] italic bg-purple-50/70 p-2.5 rounded-lg">
                   {meme.subcaption}
                 </p>
               )}
             </div>
           </div>
 
-          {/* Actions / Dismiss */}
           <div className="mt-6 flex flex-col gap-2.5">
             <button
               id="dismiss-meme"
               onClick={() => setActiveEvent(null)}
-              className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-brand-neon to-brand-green text-black font-display font-black text-xs uppercase tracking-widest hover:brightness-110 active:scale-[0.98] transition-all shadow-lg shadow-brand-neon/10"
+              className="w-full py-3 px-4 rounded-xl bg-sangam-gradient text-white font-display font-black text-xs uppercase tracking-widest hover:brightness-105 active:scale-[0.98] transition-all shadow-lg shadow-rose-500/20 cursor-pointer"
             >
               Keep Mingling!
             </button>
-            <p className="text-[9px] text-center font-mono text-slate-500 uppercase tracking-widest flex items-center justify-center gap-1">
-              <Flame className="w-3 h-3 text-amber-500" /> Meme Reward Engine active • 2026 CodeSapiens
+            <p className="text-[9px] text-center font-mono text-[#5B4B7A] uppercase tracking-widest flex items-center justify-center gap-1">
+              <Flame className="w-3 h-3 text-[#FF6B1A]" /> Meme Reward Engine • Chennai Sangamam 2026
             </p>
           </div>
         </motion.div>

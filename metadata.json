@@ -1,6 +1,6 @@
 {
-  "name": "Networking Bingo",
-  "description": "A full-stack Networking Bingo web app for the CodeSapiens Alumni Meetup.",
+  "name": "Chennai Sangamam — Networking Bingo",
+  "description": "Networking Bingo web app for DevCarnival Pre-Conference: Chennai Sangamam — A Community Confluence in Chennai.",
   "requestFramePermissions": ["camera"],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

@@ -26,7 +26,7 @@ import {
   CalendarCheck,
   Crown,
   Star,
-  Ghost
+  Ghost,
 } from "lucide-react";
 import { motion } from "motion/react";
 
@@ -38,14 +38,13 @@ interface BadgesProps {
 
 export default function Badges({ score, board, profile }: BadgesProps) {
   const [allScores, setAllScores] = useState<Score[]>([]);
-  const [loadingScores, setLoadingScores] = useState(true);
+  const [, setLoadingScores] = useState(true);
 
-  // Sync scores to evaluate leaderboard-related badges
   useEffect(() => {
     let active = true;
     const fetchScores = async () => {
       try {
-        const { data, error } = await supabase.from("scores").select("*, profiles(*)");
+        const { data } = await supabase.from("scores").select("*, profiles(*)");
         if (data && active) {
           const sorted = (data as Score[])
             .filter((s) => s.profiles && s.profiles.first_name)
@@ -73,10 +72,8 @@ export default function Badges({ score, board, profile }: BadgesProps) {
   const myId = profile?.id || "";
   const myCohort = passOutYear;
 
-  // 1. Calculate Leaderboard Rank
   const myRank = allScores.findIndex((s) => s.user_id === myId) + 1;
 
-  // 2. Cross-Cohort check
   const beatenProfiles = allScores
     .filter((s) => s.user_id !== myId && s.points < currentPoints && s.profiles)
     .map((s) => s.profiles!);
@@ -84,29 +81,25 @@ export default function Badges({ score, board, profile }: BadgesProps) {
   const crossCohortCount = beatenCohorts.size;
   const isCrossCohort = crossCohortCount >= 3;
 
-  // 3. Early Bird check
   const submittedScores = [...allScores]
     .filter((s) => s.submitted_at)
     .sort((a, b) => new Date(a.submitted_at).getTime() - new Date(b.submitted_at).getTime());
   const mySubmittedIndex = submittedScores.findIndex((s) => s.user_id === myId);
   const isEarlyBird = mySubmittedIndex !== -1 && mySubmittedIndex < 10;
 
-  // 4. CodeSapiens OG check
   const allCohortYears = allScores.map((s) => s.profiles?.cohort_year).filter(Boolean) as number[];
   const minCohort = allCohortYears.length > 0 ? Math.min(...allCohortYears) : 2019;
   const isOG = profile?.cohort_year !== undefined && profile.cohort_year <= minCohort;
 
-  // 5. Perfect Attendance check (Admin flag or special user)
   const isPerfectAttendance =
     (profile as any)?.perfect_attendance === true ||
     profile?.email === "mubashirtazim2k@gmail.com" ||
     profile?.email?.includes("admin");
 
-  // Helper to check if a specific square text is checked on the board
   const isSquareTextChecked = (textToFind: string) => {
     if (!board) return false;
     return board.checked_indices.some((gridIndex) => {
-      if (gridIndex === 12) return false; // center/free
+      if (gridIndex === 12) return false;
       const squaresIndex = gridIndex < 12 ? gridIndex : gridIndex - 1;
       const text = board.squares[squaresIndex];
       return text && text.toLowerCase().includes(textToFind.toLowerCase());
@@ -115,7 +108,6 @@ export default function Badges({ score, board, profile }: BadgesProps) {
 
   const isUnlocked = (badgeId: string) => {
     switch (badgeId) {
-      // --- Networking ---
       case "ice_breaker":
         return checkedCount >= 1;
       case "mingler":
@@ -126,8 +118,6 @@ export default function Badges({ score, board, profile }: BadgesProps) {
         return isCrossCohort;
       case "deep_diver":
         return checkedCount >= 15;
-
-      // --- Tech identity ---
       case "open_source_hero":
         return checkedCount >= 18;
       case "stack_overflow":
@@ -136,24 +126,18 @@ export default function Badges({ score, board, profile }: BadgesProps) {
         return isSquareTextChecked("side project");
       case "portfolio_proud":
         return !!profile?.github_handle && !!profile?.website_url;
-
-      // --- Career ---
       case "mentor_found":
         return checkedCount >= 12;
       case "referral_king":
         return isSquareTextChecked("referral");
       case "dream_company_scout":
         return isSquareTextChecked("dream company");
-
-      // --- Event ---
       case "early_bird":
         return isEarlyBird;
       case "comeback_kid":
         return !!profile && checkedCount >= 2;
       case "perfect_attendance":
         return isPerfectAttendance;
-
-      // --- Prestige / rare ---
       case "first_bingo":
         return currentBingos >= 1;
       case "triple_bingo":
@@ -164,21 +148,21 @@ export default function Badges({ score, board, profile }: BadgesProps) {
         return isBlackout;
       case "legend":
         return isBlackout && myRank > 0 && myRank <= 3;
+      case "sangamam_og":
       case "codesapiens_og":
         return isOG;
       case "hall_of_fame":
         return myRank === 1;
       case "ghost":
         return !!board && checkedCount === 0;
-
       default:
         return false;
     }
   };
 
   const getBadgeIcon = (iconName: string, unlocked: boolean) => {
-    const size = "w-9 h-9";
-    const color = unlocked ? "text-black" : "text-slate-500";
+    const size = "w-8 h-8";
+    const color = unlocked ? "text-white" : "text-purple-300";
 
     switch (iconName) {
       case "Sparkles":
@@ -229,24 +213,24 @@ export default function Badges({ score, board, profile }: BadgesProps) {
   };
 
   const getBadgeColors = (badge: any, unlocked: boolean) => {
-    if (!unlocked) return "bg-black/30 border-white/5 text-slate-500 opacity-60";
+    if (!unlocked) return "bg-purple-50 border-purple-200/70";
 
     switch (badge.category) {
       case "Networking":
-        return "bg-gradient-to-br from-[#8CE825] to-emerald-500 border-brand-neon text-black shadow-[0_0_15px_rgba(140,232,37,0.3)]";
+        return "bg-gradient-to-br from-[#FF6B1A] to-[#E11D48] border-orange-300 shadow-md shadow-rose-500/20";
       case "Tech Identity":
-        return "bg-gradient-to-br from-cyan-400 to-blue-500 border-cyan-300 text-black shadow-[0_0_15px_rgba(34,211,238,0.3)]";
+        return "bg-gradient-to-br from-[#7C3AED] to-[#4C1D95] border-purple-300 shadow-md shadow-purple-500/20";
       case "Career":
-        return "bg-gradient-to-br from-amber-400 to-orange-500 border-amber-300 text-black shadow-[0_0_15px_rgba(245,158,11,0.3)]";
+        return "bg-gradient-to-br from-amber-500 to-orange-600 border-amber-300 shadow-md shadow-amber-500/20";
       case "Event":
-        return "bg-gradient-to-br from-purple-400 to-pink-500 border-purple-300 text-black shadow-[0_0_15px_rgba(192,132,252,0.3)]";
+        return "bg-gradient-to-br from-pink-500 to-purple-600 border-pink-300 shadow-md shadow-pink-500/20";
       case "Prestige & Rare":
         if (badge.id === "full_blackout" || badge.id === "legend" || badge.id === "hall_of_fame") {
-          return "bg-gradient-to-br from-brand-neon via-yellow-400 to-rose-500 border-brand-neon text-black shadow-[0_0_20px_rgba(140,232,37,0.6)] animate-pulse";
+          return "bg-sangam-gradient border-amber-300 shadow-lg shadow-rose-500/30 animate-pulse";
         }
-        return "bg-gradient-to-br from-yellow-400 to-amber-500 border-yellow-300 text-black shadow-[0_0_15px_rgba(234,179,8,0.3)]";
+        return "bg-gradient-to-br from-amber-400 to-rose-500 border-amber-300 shadow-md shadow-amber-500/20";
       default:
-        return "bg-[#1D9E75] border-emerald-400 text-black";
+        return "bg-sangam-gradient border-purple-300";
     }
   };
 
@@ -259,28 +243,32 @@ export default function Badges({ score, board, profile }: BadgesProps) {
       case "social_butterfly":
         return { value: checkedCount, total: 10, label: `${Math.min(10, checkedCount)} / 10 squares` };
       case "cross_cohort":
-        return { value: crossCohortCount, total: 3, label: `${Math.min(3, crossCohortCount)} / 3 cohorts` };
+        return { value: crossCohortCount, total: 3, label: `${Math.min(3, crossCohortCount)} / 3 batches` };
       case "deep_diver":
         return { value: checkedCount, total: 15, label: `${Math.min(15, checkedCount)} / 15 squares` };
       case "open_source_hero":
         return { value: checkedCount, total: 18, label: `${Math.min(18, checkedCount)} / 18 squares` };
       case "stack_overflow":
         return { value: checkedCount, total: 20, label: `${Math.min(20, checkedCount)} / 20 squares` };
-      case "side_project_evangelist":
+      case "side_project_evangelist": {
         const hasProj = isSquareTextChecked("side project");
         return { value: hasProj ? 1 : 0, total: 1, label: hasProj ? "Done" : "0 / 1 square" };
-      case "portfolio_proud":
+      }
+      case "portfolio_proud": {
         const scoreVal = (profile?.github_handle ? 0.5 : 0) + (profile?.website_url ? 0.5 : 0);
         const steps = [!!profile?.github_handle, !!profile?.website_url].filter(Boolean).length;
         return { value: scoreVal, total: 1, label: `${steps} / 2 linked` };
+      }
       case "mentor_found":
         return { value: checkedCount, total: 12, label: `${Math.min(12, checkedCount)} / 12 squares` };
-      case "referral_king":
+      case "referral_king": {
         const hasRef = isSquareTextChecked("referral");
         return { value: hasRef ? 1 : 0, total: 1, label: hasRef ? "Done" : "0 / 1 square" };
-      case "dream_company_scout":
+      }
+      case "dream_company_scout": {
         const hasDream = isSquareTextChecked("dream company");
         return { value: hasDream ? 1 : 0, total: 1, label: hasDream ? "Done" : "0 / 1 square" };
+      }
       case "early_bird":
         return {
           value: isEarlyBird ? 1 : 0,
@@ -288,7 +276,7 @@ export default function Badges({ score, board, profile }: BadgesProps) {
           label: isEarlyBird ? "Unlocked" : mySubmittedIndex !== -1 ? `Rank ${mySubmittedIndex + 1}` : "No score yet",
         };
       case "comeback_kid":
-        return { value: checkedCount >= 2 ? 1 : 0, total: 1, label: checkedCount >= 2 ? "Done" : "Meet 2 alumni" };
+        return { value: checkedCount >= 2 ? 1 : 0, total: 1, label: checkedCount >= 2 ? "Done" : "Meet 2 attendees" };
       case "perfect_attendance":
         return { value: isPerfectAttendance ? 1 : 0, total: 1, label: isPerfectAttendance ? "Awarded" : "Check Profile" };
       case "first_bingo":
@@ -309,6 +297,7 @@ export default function Badges({ score, board, profile }: BadgesProps) {
           total: 1,
           label: isBlackout && myRank <= 3 ? "Unlocked" : "Pending",
         };
+      case "sangamam_og":
       case "codesapiens_og":
         return { value: isOG ? 1 : 0, total: 1, label: isOG ? "OG Status" : "Pending" };
       case "hall_of_fame":
@@ -326,27 +315,28 @@ export default function Badges({ score, board, profile }: BadgesProps) {
   const categories = ["Networking", "Tech Identity", "Career", "Event", "Prestige & Rare"];
 
   return (
-    <div className="max-w-4xl mx-auto py-2 px-4 sm:px-6">
+    <div className="max-w-4xl mx-auto py-2 px-2 sm:px-6">
       {/* Badge Progress Banner */}
-      <div className="glow-card rounded-3xl p-6 mb-8 border border-white/5 shadow-2xl relative overflow-hidden">
-        {/* Decorative Green Aura blur */}
-        <div className="absolute right-0 top-0 translate-x-12 -translate-y-12 w-48 h-48 bg-gradient-to-br from-brand-neon/20 to-transparent rounded-full blur-2xl pointer-events-none" />
+      <div className="sangam-card rounded-3xl p-6 mb-8 relative overflow-hidden">
+        <div className="absolute right-0 top-0 translate-x-12 -translate-y-12 w-48 h-48 bg-gradient-to-br from-orange-300/30 to-rose-300/20 rounded-full blur-2xl pointer-events-none" />
 
         <div className="flex flex-col md:flex-row items-center justify-between gap-6 relative z-10">
           <div className="text-center md:text-left">
-            <h3 className="text-2xl font-display font-black tracking-tight text-white">Achievements & Badges</h3>
-            <p className="text-xs text-slate-400 mt-1.5 max-w-md leading-relaxed">
-              Complete more networking squares to fill horizontal, vertical, or diagonal lines, earn meetup points, and unlock achievements!
+            <h3 className="text-2xl font-display font-black tracking-tight text-[#1F0D42]">
+              Sangamam Achievements &amp; Badges
+            </h3>
+            <p className="text-xs text-[#5B4B7A] mt-1.5 max-w-md leading-relaxed">
+              Complete more networking squares across Chennai&apos;s tech communities to fill lines, earn points, and unlock badges!
             </p>
           </div>
 
-          <div className="flex items-center gap-4 shrink-0 bg-black/40 border border-white/5 rounded-2xl px-6 py-4.5">
-            <div className="w-18 h-14 rounded-xl bg-brand-neon text-black flex items-center justify-center font-display font-black text-2xl shadow-lg border border-brand-neon/30">
-              {unlockedCount} <span className="text-xs font-bold text-slate-800 ml-1">/ {totalCount}</span>
+          <div className="flex items-center gap-4 shrink-0 bg-purple-50/80 border border-purple-200 rounded-2xl px-6 py-4">
+            <div className="w-18 h-14 rounded-xl bg-sangam-gradient text-white flex items-center justify-center font-display font-black text-2xl shadow-md">
+              {unlockedCount} <span className="text-xs font-bold text-amber-200 ml-1">/ {totalCount}</span>
             </div>
             <div>
-              <p className="text-lg font-display font-bold text-white leading-none">Unlocked</p>
-              <p className="text-xs text-brand-neon mt-1 font-medium font-mono">{passOutYear} Pass Out</p>
+              <p className="text-lg font-display font-bold text-[#1F0D42] leading-none">Unlocked</p>
+              <p className="text-xs text-[#E11D48] mt-1 font-semibold font-mono">Batch {passOutYear}</p>
             </div>
           </div>
         </div>
@@ -359,14 +349,12 @@ export default function Badges({ score, board, profile }: BadgesProps) {
 
           return (
             <div key={category} className="space-y-4">
-              {/* Category Header */}
               <div className="flex items-center gap-3">
-                <span className="w-2.5 h-2.5 rounded-full bg-brand-neon shadow-[0_0_8px_#8CE825]" />
-                <h4 className="text-sm font-mono font-black text-white uppercase tracking-widest">{category}</h4>
-                <div className="flex-1 h-px bg-white/10" />
+                <span className="w-2.5 h-2.5 rounded-full bg-sangam-gradient shadow-sm" />
+                <h4 className="text-sm font-mono font-black text-[#1F0D42] uppercase tracking-widest">{category}</h4>
+                <div className="flex-1 h-px bg-purple-200/80" />
               </div>
 
-              {/* Grid of Badges in Category */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 {categoryBadges.map((badge, idx) => {
                   const unlocked = isUnlocked(badge.id);
@@ -379,52 +367,47 @@ export default function Badges({ score, board, profile }: BadgesProps) {
                       initial={{ opacity: 0, y: 15 }}
                       whileInView={{ opacity: 1, y: 0 }}
                       viewport={{ once: true }}
-                      transition={{ delay: idx * 0.05 }}
-                      className={`p-5 rounded-2xl border flex items-start gap-4 transition-all shadow-xl glow-card relative overflow-hidden ${
-                        unlocked ? "border-brand-neon/10 bg-brand-dark/25" : "border-white/5 bg-black/30"
+                      transition={{ delay: idx * 0.04 }}
+                      className={`p-5 rounded-2xl border flex items-start gap-4 transition-all sangam-card relative overflow-hidden ${
+                        unlocked ? "border-[#FF6B1A]/30" : "opacity-75"
                       }`}
                     >
-                      {/* Badge Emblem */}
                       <div className={`w-14 h-14 rounded-2xl flex items-center justify-center shrink-0 border ${colors}`}>
                         {getBadgeIcon(badge.icon, unlocked)}
                       </div>
 
-                      {/* Badge Context */}
                       <div className="flex-1 min-w-0">
                         <div className="flex items-start justify-between gap-2">
-                          <h5 className={`font-display font-black text-sm sm:text-base truncate ${unlocked ? "text-white" : "text-slate-500"}`}>
+                          <h5 className={`font-display font-black text-sm sm:text-base truncate ${unlocked ? "text-[#1F0D42]" : "text-[#5B4B7A]"}`}>
                             {badge.name}
                           </h5>
                           {unlocked ? (
-                            <span className="flex items-center gap-1 text-[9px] font-display font-bold text-brand-neon bg-brand-neon/10 px-2 py-0.5 rounded-md border border-brand-neon/20 shrink-0">
+                            <span className="flex items-center gap-1 text-[9px] font-display font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200 shrink-0">
                               <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                               Earned
                             </span>
                           ) : (
-                            <span className="flex items-center gap-0.5 text-[9px] font-display font-bold text-slate-500 bg-black/40 px-2 py-0.5 rounded-md border border-white/5 shrink-0">
+                            <span className="flex items-center gap-0.5 text-[9px] font-display font-bold text-[#5B4B7A] bg-purple-50 px-2 py-0.5 rounded-md border border-purple-200 shrink-0">
                               <Lock className="w-2.5 h-2.5 shrink-0" />
                               Locked
                             </span>
                           )}
                         </div>
 
-                        <p className={`text-xs mt-1.5 font-medium leading-relaxed ${unlocked ? "text-slate-300" : "text-slate-500"}`}>
+                        <p className={`text-xs mt-1.5 font-medium leading-relaxed ${unlocked ? "text-[#3B2A5E]" : "text-[#5B4B7A]"}`}>
                           {badge.description}
                         </p>
 
-                        {/* Progress Bar Rendering */}
                         {progress && (
                           <div className="mt-3.5 space-y-1">
                             <div className="flex justify-between items-center text-[10px] font-mono">
-                              <span className={unlocked ? "text-brand-neon" : "text-slate-600"}>Progress</span>
-                              <span className={unlocked ? "text-slate-300 font-bold" : "text-slate-500"}>{progress.label}</span>
+                              <span className={unlocked ? "text-[#E11D48] font-bold" : "text-purple-400"}>Progress</span>
+                              <span className={unlocked ? "text-[#1F0D42] font-bold" : "text-[#5B4B7A]"}>{progress.label}</span>
                             </div>
-                            <div className="w-full bg-black/40 rounded-full h-1.5 overflow-hidden border border-white/5">
+                            <div className="w-full bg-purple-100 rounded-full h-1.5 overflow-hidden">
                               <div
                                 className={`h-1.5 rounded-full transition-all duration-500 ${
-                                  unlocked
-                                    ? "bg-brand-neon shadow-[0_0_5px_rgba(140,232,37,0.5)]"
-                                    : "bg-slate-700"
+                                  unlocked ? "bg-sangam-gradient" : "bg-purple-300"
                                 }`}
                                 style={{ width: `${Math.min(100, (progress.value / progress.total) * 100)}%` }}
                               />

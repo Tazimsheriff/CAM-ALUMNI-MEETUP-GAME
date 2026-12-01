@@ -1,82 +1,88 @@
-@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Outfit:wght@500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
 @import "tailwindcss";
 
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
-  --font-display: "Fredoka", "Inter", sans-serif;
+  --font-display: "Outfit", "Fredoka", "Inter", sans-serif;
   --font-tech: "Space Grotesk", "Inter", sans-serif;
-  
-  --color-primary: #1D9E75;
-  --color-primary-dark: #157355;
-  --color-primary-light: #44bfa2;
-  
-  --color-brand-green: #1D9E75;
-  --color-brand-neon: #8CE825;
-  --color-brand-dark: #092315;
-  --color-brand-deep: #05120a;
+
+  /* Chennai Sangamam / DevCarnival Palette */
+  --color-primary: #E11D48;
+  --color-primary-dark: #9F1239;
+  --color-primary-light: #FB7185;
+
+  --color-sangam-indigo: #1F0D42;
+  --color-sangam-violet: #4C1D95;
+  --color-sangam-purple: #7C3AED;
+  --color-sangam-magenta: #E11D48;
+  --color-sangam-orange: #FF6B1A;
+  --color-sangam-gold: #F59E0B;
+  --color-sangam-bg: #FAF7FF;
+
+  /* Legacy token aliases mapped to Sangamam palette for safe fallback */
+  --color-brand-green: #7C3AED;
+  --color-brand-neon: #FF6B1A;
+  --color-brand-dark: #1F0D42;
+  --color-brand-deep: #14072B;
 }
 
 body {
   font-family: var(--font-sans);
-  background-color: #05120a;
-  color: #f1f5f9;
+  background-color: #FAF7FF;
+  color: #1F0D42;
 }
 
-/* Custom background styles to match the CodeSapiens flyer */
-.bg-sunburst {
-  background-color: var(--color-brand-dark);
-  background-image: 
-    radial-gradient(circle at center, rgba(140, 232, 37, 0.22) 0%, var(--color-brand-deep) 100%),
-    repeating-conic-gradient(from 0deg, rgba(140, 232, 37, 0.06) 0deg 15deg, transparent 15deg 30deg);
-  background-size: cover;
+/* Chennai Sangamam light lavender + warm sunset aura background */
+.bg-sangam {
+  background-color: #FAF7FF;
+  background-image:
+    radial-gradient(circle at 8% 6%, rgba(124, 58, 237, 0.14) 0%, transparent 38%),
+    radial-gradient(circle at 92% 10%, rgba(255, 107, 26, 0.14) 0%, transparent 36%),
+    radial-gradient(circle at 85% 75%, rgba(225, 29, 72, 0.10) 0%, transparent 40%),
+    radial-gradient(circle at 15% 82%, rgba(245, 158, 11, 0.10) 0%, transparent 38%),
+    linear-gradient(180deg, #FCF9FF 0%, #F5EEFF 55%, #FFF7F2 100%);
   background-attachment: fixed;
 }
 
-.text-stroke-neon {
-  text-shadow: 
-    -2px -2px 0 #000,  
-     2px -2px 0 #000,
-    -2px  2px 0 #000,
-     2px  2px 0 #000,
-     0px  4px 10px rgba(140, 232, 37, 0.4);
+/* Vibrant sunset gradient text matching "Sangamam" in the poster */
+.text-sangam-gradient {
+  background: linear-gradient(90deg, #FF6B1A 0%, #E11D48 52%, #9333EA 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
 
-.text-stroke-white {
-  text-shadow: 
-    -2px -2px 0 #000,  
-     2px -2px 0 #000,
-    -2px  2px 0 #000,
-     2px  2px 0 #000;
+/* Vibrant sunset gradient surface */
+.bg-sangam-gradient {
+  background: linear-gradient(135deg, #FF6B1A 0%, #E11D48 55%, #7C3AED 100%);
 }
 
-/* Custom card container styling with subtle neon glowing borders */
-.glow-card {
-  background: rgba(9, 35, 21, 0.75);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(140, 232, 37, 0.15);
-  box-shadow: 0 10px 30px rgba(5, 18, 10, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.05);
+/* Crisp frosted white card with soft lavender border & shadow */
+.sangam-card {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(124, 58, 237, 0.14);
+  box-shadow: 0 10px 30px rgba(31, 13, 66, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
-.glow-card-hover:hover {
-  border-color: rgba(140, 232, 37, 0.4);
-  box-shadow: 0 15px 35px rgba(140, 232, 37, 0.08), inset 0 1px 1px rgba(255, 255, 255, 0.1);
+.sangam-card-hover:hover {
+  border-color: rgba(225, 29, 72, 0.35);
+  box-shadow: 0 14px 34px rgba(225, 29, 72, 0.10), inset 0 1px 0 rgba(255, 255, 255, 1);
 }
 
-/* Active bingo grid squares glowing styling */
-.bingo-glow-active {
-  background: linear-gradient(135deg, #1D9E75 0%, #092315 100%);
-  border-color: var(--color-brand-neon);
-  box-shadow: 0 0 15px rgba(140, 232, 37, 0.25);
+/* Active bingo grid squares */
+.bingo-sangam-active {
+  background: linear-gradient(135deg, #FF6B1A 0%, #E11D48 58%, #7C3AED 100%);
+  border-color: #FF6B1A;
+  box-shadow: 0 8px 20px rgba(225, 29, 72, 0.28);
 }
 
-/* Animation for glowing rays rotation or subtle pulsation */
 @keyframes pulseGlow {
-  0%, 100% { opacity: 0.85; transform: scale(1); }
+  0%, 100% { opacity: 0.9; transform: scale(1); }
   50% { opacity: 1; transform: scale(1.02); }
 }
 
 .pulse-glow {
   animation: pulseGlow 4s ease-in-out infinite;
 }
-
